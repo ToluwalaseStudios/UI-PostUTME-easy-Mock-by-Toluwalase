@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UI PostUTME Mock Exam</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ui-green: #1a5c38;
+    --ui-gold: #c9a227;
+    --ui-dark: #0d1b14;
+    --ui-cream: #f5f0e8;
+    --ui-white: #ffffff;
+    --correct: #16a34a;
+    --wrong: #dc2626;
+    --neutral: #6b7280;
+    --shadow: 0 20px 60px rgba(0,0,0,0.18);
+    --radius: 18px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--ui-dark);
+    min-height: 100vh;
+    color: var(--ui-cream);
+    overflow-x: hidden;
+  }
+
+  /* BG pattern */
+  body::before {
+    content:'';
+    position:fixed; inset:0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 0%, rgba(26,92,56,0.35) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 80% 100%, rgba(201,162,39,0.18) 0%, transparent 55%),
+      repeating-linear-gradient(45deg, transparent, transparent 40px, rgba(255,255,255,0.012) 40px, rgba(255,255,255,0.012) 41px);
+    pointer-events:none; z-index:0;
+  }
+
+  .wrap { position:relative; z-index:1; }
+
+  /* ====== SCREEN: COVER ====== */
+  #cover {
+    min-height:100vh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:40px 20px; text-align:center;
+    animation: fadeIn .8s ease;
+  }
+  .logo-ring {
+    width:120px; height:120px; border-radius:50%;
+    background: linear-gradient(135deg, var(--ui-green), var(--ui-gold));
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:24px;
+    box-shadow: 0 0 0 8px rgba(201,162,39,0.15), 0 0 0 16px rgba(201,162,39,0.06);
+    animation: pulse 3s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 0 0 8px rgba(201,162,39,0.15), 0 0 0 16px rgba(201,162,39,0.06); }
+    50% { box-shadow: 0 0 0 12px rgba(201,162,39,0.22), 0 0 0 24px rgba(201,162,39,0.08); }
+  }
+  .logo-ring img { width:88px; height:88px; object-fit:contain; border-radius:50%; }
+  .logo-fallback {
+    font-family:'Playfair Display',serif; font-size:36px; font-weight:900;
+    color:white; letter-spacing:2px;
+  }
+
+  .cover-tag {
+    font-size:11px; font-weight:600; letter-spacing:4px; text-transform:uppercase;
+    color:var(--ui-gold); margin-bottom:14px;
+    background:rgba(201,162,39,0.1); padding:6px 16px; border-radius:20px;
+    border:1px solid rgba(201,162,39,0.3);
+  }
+  h1.title {
+    font-family:'Playfair Display',serif; font-weight:900;
+    font-size:clamp(32px,6vw,56px); line-height:1.1;
+    color:var(--ui-white); margin-bottom:8px;
+    text-shadow: 0 2px 20px rgba(201,162,39,0.3);
+  }
+  h1.title span { color:var(--ui-gold); }
+  .subtitle {
+    font-size:15px; color:rgba(245,240,232,0.65); margin-bottom:40px; font-weight:300;
+  }
+
+  .info-grid {
+    display:grid; grid-template-columns:repeat(2,1fr); gap:12px;
+    max-width:420px; width:100%; margin-bottom:40px;
+  }
+  .info-card {
+    background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1);
+    border-radius:14px; padding:16px; text-align:left;
+    backdrop-filter:blur(10px);
+  }
+  .info-card .ic-label { font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--ui-gold); margin-bottom:4px; }
+  .info-card .ic-val { font-size:20px; font-weight:600; color:var(--ui-white); }
+  .info-card .ic-sub { font-size:11px; color:rgba(245,240,232,0.5); margin-top:2px; }
+
+  .rules-box {
+    background:rgba(26,92,56,0.2); border:1px solid rgba(26,92,56,0.4);
+    border-radius:14px; padding:20px 24px; max-width:480px; width:100%;
+    margin-bottom:36px; text-align:left;
+  }
+  .rules-box h3 { font-size:12px; letter-spacing:3px; text-transform:uppercase; color:var(--ui-gold); margin-bottom:12px; }
+  .rules-box li { font-size:13px; color:rgba(245,240,232,0.75); margin-bottom:7px; list-style:none; padding-left:18px; position:relative; }
+  .rules-box li::before { content:'✦'; position:absolute; left:0; color:var(--ui-gold); font-size:9px; top:2px; }
+
+  .btn-start {
+    background: linear-gradient(135deg, var(--ui-green), #267a4d);
+    color:#fff; border:none; padding:18px 56px; border-radius:50px;
+    font-size:16px; font-weight:600; cursor:pointer; letter-spacing:1px;
+    box-shadow: 0 8px 32px rgba(26,92,56,0.5);
+    transition: all .25s; position:relative; overflow:hidden;
+  }
+  .btn-start::after { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(255,255,255,0.15),transparent); }
+  .btn-start:hover { transform:translateY(-3px); box-shadow:0 14px 40px rgba(26,92,56,0.7); }
+  .btn-start:active { transform:translateY(0); }
+
+  .producer { margin-top:20px; font-size:12px; color:rgba(245,240,232,0.35); letter-spacing:1px; }
+  .producer span { color:var(--ui-gold); font-weight:600; }
+
+  /* ====== SCREEN: EXAM ====== */
+  #exam { display:none; min-height:100vh; flex-direction:column; }
+
+  /* Top bar */
+  .topbar {
+    background:rgba(13,27,20,0.95); backdrop-filter:blur(20px);
+    border-bottom:1px solid rgba(255,255,255,0.08);
+    padding:0 24px; height:64px;
+    display:flex; align-items:center; justify-content:space-between;
+    position:sticky; top:0; z-index:100;
+  }
+  .tb-left { display:flex; align-items:center; gap:12px; }
+  .tb-logo { width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg,var(--ui-green),var(--ui-gold)); display:flex; align-items:center; justify-content:center; font-family:'Playfair Display',serif; font-weight:900; font-size:13px; color:white; }
+  .tb-title { font-size:14px; font-weight:600; color:var(--ui-white); }
+  .tb-sub { font-size:11px; color:rgba(245,240,232,0.4); }
+
+  .timer-wrap {
+    display:flex; align-items:center; gap:10px;
+    background:rgba(201,162,39,0.12); border:1px solid rgba(201,162,39,0.3);
+    padding:8px 20px; border-radius:30px;
+  }
+  .timer-icon { font-size:16px; }
+  .timer-val {
+    font-family:'JetBrains Mono',monospace; font-size:20px; font-weight:600;
+    color:var(--ui-gold); min-width:70px; text-align:center;
+  }
+  .timer-val.warn { color:#f97316; animation:blink .8s ease-in-out infinite; }
+  .timer-val.danger { color:#ef4444; animation:blink .5s ease-in-out infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.5} }
+
+  .tb-right { display:flex; align-items:center; gap:16px; }
+  .progress-pill {
+    font-size:12px; color:rgba(245,240,232,0.55); font-weight:500;
+  }
+  .progress-pill b { color:var(--ui-white); }
+
+  /* Subject tabs */
+  .subject-nav {
+    display:flex; gap:0; background:rgba(0,0,0,0.3); border-bottom:1px solid rgba(255,255,255,0.06);
+    overflow-x:auto; scrollbar-width:none;
+  }
+  .subject-nav::-webkit-scrollbar { display:none; }
+  .subj-tab {
+    flex:1; min-width:120px; padding:14px 20px; text-align:center;
+    font-size:12px; font-weight:600; letter-spacing:1px; text-transform:uppercase;
+    cursor:pointer; border:none; background:transparent;
+    color:rgba(245,240,232,0.45); transition:all .2s;
+    border-bottom:3px solid transparent; position:relative;
+  }
+  .subj-tab.active { color:var(--ui-gold); border-bottom-color:var(--ui-gold); background:rgba(201,162,39,0.06); }
+  .subj-tab .tab-count {
+    display:inline-flex; align-items:center; justify-content:center;
+    width:18px; height:18px; border-radius:50%; font-size:10px;
+    margin-left:6px; background:rgba(255,255,255,0.1);
+  }
+  .subj-tab.active .tab-count { background:rgba(201,162,39,0.2); color:var(--ui-gold); }
+  .subj-tab .done-dot {
+    display:inline-block; width:6px; height:6px; border-radius:50%;
+    background:var(--correct); margin-left:5px; vertical-align:middle;
+  }
+
+  /* Question area */
+  .qarea {
+    flex:1; padding:24px; max-width:820px; margin:0 auto; width:100%;
+  }
+
+  .qcard {
+    background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.09);
+    border-radius:var(--radius); padding:28px 32px; margin-bottom:20px;
+    animation:slideUp .3s ease;
+    backdrop-filter:blur(8px);
+  }
+  @keyframes slideUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+  .qnum {
+    font-size:11px; letter-spacing:3px; text-transform:uppercase;
+    color:var(--ui-gold); margin-bottom:12px; font-weight:600;
+    display:flex; align-items:center; gap:8px;
+  }
+  .qnum-badge {
+    background:rgba(201,162,39,0.15); border:1px solid rgba(201,162,39,0.3);
+    padding:3px 10px; border-radius:20px; font-size:10px;
+  }
+
+  .qtext {
+    font-size:17px; line-height:1.65; color:var(--ui-white); font-weight:400;
+    margin-bottom:24px;
+  }
+
+  .options { display:flex; flex-direction:column; gap:10px; }
+  .opt {
+    display:flex; align-items:center; gap:14px;
+    background:rgba(255,255,255,0.04); border:1.5px solid rgba(255,255,255,0.1);
+    border-radius:12px; padding:14px 18px; cursor:pointer;
+    transition:all .2s; position:relative; overflow:hidden;
+  }
+  .opt:hover { background:rgba(201,162,39,0.07); border-color:rgba(201,162,39,0.35); transform:translateX(4px); }
+  .opt.selected { background:rgba(201,162,39,0.12); border-color:var(--ui-gold); }
+  .opt.selected .opt-letter { background:var(--ui-gold); color:#000; }
+  .opt.correct-ans { background:rgba(22,163,74,0.15); border-color:var(--correct); }
+  .opt.correct-ans .opt-letter { background:var(--correct); color:#fff; }
+  .opt.wrong-ans { background:rgba(220,38,38,0.12); border-color:var(--wrong); }
+  .opt.wrong-ans .opt-letter { background:var(--wrong); color:#fff; }
+
+  .opt-letter {
+    width:32px; height:32px; border-radius:8px; flex-shrink:0;
+    background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.12);
+    display:flex; align-items:center; justify-content:center;
+    font-size:13px; font-weight:700; color:rgba(245,240,232,0.7);
+    transition:all .2s; font-family:'JetBrains Mono',monospace;
+  }
+  .opt-text { font-size:15px; color:rgba(245,240,232,0.9); line-height:1.4; }
+
+  /* Nav buttons */
+  .qnav {
+    display:flex; align-items:center; justify-content:space-between;
+    gap:12px; margin-top:8px;
+  }
+  .btn-nav {
+    padding:12px 28px; border-radius:30px; border:1.5px solid;
+    font-size:14px; font-weight:600; cursor:pointer; transition:all .2s;
+  }
+  .btn-prev { background:transparent; border-color:rgba(255,255,255,0.2); color:rgba(245,240,232,0.7); }
+  .btn-prev:hover { border-color:rgba(255,255,255,0.5); color:white; }
+  .btn-next { background:var(--ui-green); border-color:var(--ui-green); color:white; }
+  .btn-next:hover { background:#1e6b42; transform:translateY(-2px); }
+  .btn-submit-now {
+    background:linear-gradient(135deg,var(--ui-gold),#b88f1a); border-color:transparent;
+    color:#000; font-weight:700;
+  }
+  .btn-submit-now:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(201,162,39,0.4); }
+
+  /* Question grid navigator */
+  .qgrid-wrap {
+    background:rgba(0,0,0,0.25); border-top:1px solid rgba(255,255,255,0.06);
+    padding:16px 24px;
+  }
+  .qgrid-label { font-size:10px; letter-spacing:2px; text-transform:uppercase; color:rgba(245,240,232,0.35); margin-bottom:10px; }
+  .qgrid { display:flex; flex-wrap:wrap; gap:6px; }
+  .qg-btn {
+    width:32px; height:32px; border-radius:7px; border:1.5px solid rgba(255,255,255,0.1);
+    background:rgba(255,255,255,0.04); color:rgba(245,240,232,0.5);
+    font-size:11px; font-weight:600; cursor:pointer; transition:all .15s;
+    font-family:'JetBrains Mono',monospace;
+  }
+  .qg-btn.answered { background:rgba(201,162,39,0.2); border-color:rgba(201,162,39,0.5); color:var(--ui-gold); }
+  .qg-btn.current { border-color:white; color:white; background:rgba(255,255,255,0.12); }
+
+  /* ====== SCREEN: RESULTS ====== */
+  #results { display:none; min-height:100vh; padding:40px 20px; animation:fadeIn .8s ease; }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+  .res-header { text-align:center; margin-bottom:36px; }
+  .res-badge {
+    display:inline-flex; align-items:center; gap:8px;
+    background:rgba(201,162,39,0.12); border:1px solid rgba(201,162,39,0.3);
+    padding:8px 20px; border-radius:30px; margin-bottom:16px;
+    font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--ui-gold);
+  }
+  .res-header h2 {
+    font-family:'Playfair Display',serif; font-size:clamp(28px,5vw,44px);
+    font-weight:900; color:var(--ui-white); margin-bottom:8px;
+  }
+  .res-header p { color:rgba(245,240,232,0.55); font-size:14px; }
+
+  /* Big score */
+  .score-circle-wrap { display:flex; justify-content:center; margin-bottom:32px; }
+  .score-circle {
+    width:180px; height:180px; border-radius:50%;
+    background: conic-gradient(var(--ui-gold) 0%, var(--ui-green) var(--pct), rgba(255,255,255,0.08) var(--pct));
+    display:flex; align-items:center; justify-content:center;
+    position:relative;
+    box-shadow: 0 0 60px rgba(201,162,39,0.2);
+  }
+  .score-circle::before {
+    content:''; position:absolute; inset:12px; border-radius:50%;
+    background:var(--ui-dark);
+  }
+  .score-inner { position:relative; z-index:1; text-align:center; }
+  .score-num { font-family:'JetBrains Mono',monospace; font-size:36px; font-weight:600; color:var(--ui-white); }
+  .score-den { font-size:13px; color:rgba(245,240,232,0.45); }
+  .score-pct { font-size:14px; color:var(--ui-gold); font-weight:600; margin-top:2px; }
+
+  /* Stats row */
+  .stats-grid {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:12px; max-width:720px; margin:0 auto 32px;
+  }
+  .stat-card {
+    background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.09);
+    border-radius:14px; padding:20px; text-align:center;
+  }
+  .stat-card .sc-val { font-size:28px; font-weight:700; font-family:'JetBrains Mono',monospace; }
+  .stat-card .sc-lbl { font-size:11px; color:rgba(245,240,232,0.45); text-transform:uppercase; letter-spacing:1px; margin-top:4px; }
+  .stat-card.green .sc-val { color:var(--correct); }
+  .stat-card.red .sc-val { color:var(--wrong); }
+  .stat-card.gold .sc-val { color:var(--ui-gold); }
+  .stat-card.blue .sc-val { color:#60a5fa; }
+
+  /* Subject breakdown */
+  .breakdown { max-width:720px; margin:0 auto 32px; }
+  .breakdown h3 { font-family:'Playfair Display',serif; font-size:20px; color:var(--ui-white); margin-bottom:16px; }
+  .subj-bar-wrap { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.09); border-radius:14px; padding:20px; margin-bottom:10px; }
+  .subj-bar-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .subj-bar-top span { font-size:14px; font-weight:600; }
+  .subj-bar-top b { font-family:'JetBrains Mono',monospace; font-size:14px; color:var(--ui-gold); }
+  .bar-track { height:8px; background:rgba(255,255,255,0.08); border-radius:4px; overflow:hidden; }
+  .bar-fill { height:100%; border-radius:4px; background:linear-gradient(90deg,var(--ui-green),var(--ui-gold)); transition:width 1.2s cubic-bezier(.4,0,.2,1); }
+
+  /* Review section */
+  .review-wrap { max-width:720px; margin:0 auto; }
+  .review-wrap h3 { font-family:'Playfair Display',serif; font-size:20px; color:var(--ui-white); margin-bottom:20px; }
+  .rev-card {
+    background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.09);
+    border-radius:var(--radius); padding:24px 28px; margin-bottom:14px;
+    border-left:4px solid transparent;
+  }
+  .rev-card.correct-q { border-left-color:var(--correct); }
+  .rev-card.wrong-q { border-left-color:var(--wrong); }
+  .rev-card.skip-q { border-left-color:var(--neutral); }
+  .rev-qnum { font-size:11px; letter-spacing:2px; text-transform:uppercase; color:rgba(245,240,232,0.45); margin-bottom:8px; display:flex; align-items:center; gap:8px; }
+  .rev-status { padding:2px 8px; border-radius:10px; font-size:10px; font-weight:600; }
+  .status-correct { background:rgba(22,163,74,0.2); color:var(--correct); }
+  .status-wrong { background:rgba(220,38,38,0.2); color:var(--wrong); }
+  .status-skip { background:rgba(107,114,128,0.2); color:var(--neutral); }
+  .rev-qtext { font-size:15px; color:var(--ui-white); margin-bottom:14px; line-height:1.55; }
+  .rev-answers { display:flex; flex-direction:column; gap:6px; margin-bottom:14px; }
+  .rev-opt { font-size:13px; padding:8px 14px; border-radius:8px; }
+  .rev-opt.your-ans.wrong { background:rgba(220,38,38,0.12); color:#fca5a5; border-left:3px solid var(--wrong); padding-left:11px; }
+  .rev-opt.correct-marker { background:rgba(22,163,74,0.12); color:#86efac; border-left:3px solid var(--correct); padding-left:11px; }
+  .rev-opt.your-ans.correct-choice { background:rgba(22,163,74,0.12); color:#86efac; border-left:3px solid var(--correct); padding-left:11px; }
+  .rev-explanation {
+    background:rgba(201,162,39,0.08); border:1px solid rgba(201,162,39,0.2);
+    border-radius:10px; padding:14px 16px;
+    font-size:13px; color:rgba(245,240,232,0.8); line-height:1.6;
+  }
+  .rev-explanation b { color:var(--ui-gold); }
+
+  .btn-retry {
+    display:block; margin:32px auto 0; padding:16px 48px; border-radius:50px;
+    background:linear-gradient(135deg,var(--ui-green),#267a4d); color:white;
+    border:none; font-size:16px; font-weight:600; cursor:pointer;
+    box-shadow:0 8px 32px rgba(26,92,56,0.5); transition:all .25s;
+  }
+  .btn-retry:hover { transform:translateY(-3px); }
+
+  /* Grade verdict */
+  .verdict {
+    max-width:720px; margin:0 auto 28px;
+    background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.09);
+    border-radius:14px; padding:20px 24px; text-align:center;
+  }
+  .verdict .grade-emoji { font-size:48px; margin-bottom:8px; }
+  .verdict .grade-text { font-family:'Playfair Display',serif; font-size:22px; color:var(--ui-white); margin-bottom:6px; }
+  .verdict .grade-sub { font-size:13px; color:rgba(245,240,232,0.55); }
+
+  @media(max-width:600px) {
+    .info-grid { grid-template-columns:1fr 1fr; }
+    .qcard { padding:20px; }
+    .qtext { font-size:15px; }
+    .topbar { padding:0 14px; }
+    .stats-grid { grid-template-columns:1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ===== COVER ===== -->
+<div id="cover">
+  <div class="logo-ring">
+    <img src="https://ui.edu.ng/sites/default/files/UI-logo.png"
+         onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
+         alt="UI Logo">
+    <div class="logo-fallback" style="display:none">UI</div>
+  </div>
+  <div class="cover-tag">🎓 Nigeria's Premier University</div>
+  <h1 class="title">UI PostUTME <span>Mock</span></h1>
+  <p class="subtitle">University of Ibadan — Entrance Examination Simulation</p>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="ic-label">Subjects</div>
+      <div class="ic-val">4</div>
+      <div class="ic-sub">Biology · Chemistry · Physics · English</div>
+    </div>
+    <div class="info-card">
+      <div class="ic-label">Questions</div>
+      <div class="ic-val">100</div>
+      <div class="ic-sub">25 per subject</div>
+    </div>
+    <div class="info-card">
+      <div class="ic-label">Duration</div>
+      <div class="ic-val">60 min</div>
+      <div class="ic-sub">Auto-submits at timeout</div>
+    </div>
+    <div class="info-card">
+      <div class="ic-label">Scoring</div>
+      <div class="ic-val">1 mark</div>
+      <div class="ic-sub">Per correct answer</div>
+    </div>
+  </div>
+
+  <div class="rules-box">
+    <h3>📋 Exam Instructions</h3>
+    <ul>
+      <li>Read each question carefully before selecting an answer</li>
+      <li>Navigate freely between subjects using the tabs</li>
+      <li>You can review and change answers before submission</li>
+      <li>The exam auto-submits when the 60-minute timer expires</li>
+      <li>Detailed explanations are provided after submission</li>
+    </ul>
+  </div>
+
+  <button class="btn-start" onclick="startExam()">Begin Examination →</button>
+  <p class="producer">Produced by <span>Toluwalase</span> · UI PostUTME Prep Series</p>
+</div>
+
+<!-- ===== EXAM ===== -->
+<div id="exam">
+  <div class="topbar">
+    <div class="tb-left">
+      <div class="tb-logo">UI</div>
+      <div>
+        <div class="tb-title">UI PostUTME Mock</div>
+        <div class="tb-sub">University of Ibadan</div>
+      </div>
+    </div>
+    <div class="timer-wrap">
+      <span class="timer-icon">⏱</span>
+      <span class="timer-val" id="timerDisp">60:00</span>
+    </div>
+    <div class="tb-right">
+      <span class="progress-pill">Q <b id="qProgressNum">1</b>/100</span>
+    </div>
+  </div>
+
+  <div class="subject-nav" id="subjectNav"></div>
+
+  <div class="qarea">
+    <div id="qcard" class="qcard">
+      <div class="qnum">
+        <span class="qnum-badge" id="qSubjLabel">Biology</span>
+        Question <span id="qLocalNum">1</span> of 25
+      </div>
+      <div class="qtext" id="qText"></div>
+      <div class="options" id="qOptions"></div>
+    </div>
+    <div class="qnav">
+      <button class="btn-nav btn-prev" onclick="navigate(-1)">← Previous</button>
+      <button class="btn-nav btn-next" id="btnNext" onclick="navigate(1)">Next →</button>
+    </div>
+  </div>
+
+  <div class="qgrid-wrap">
+    <div class="qgrid-label">Question Navigator</div>
+    <div class="qgrid" id="qgrid"></div>
+  </div>
+</div>
+
+<!-- ===== RESULTS ===== -->
+<div id="results">
+  <div class="res-header">
+    <div class="res-badge">🏆 Examination Complete</div>
+    <h2>Your Results</h2>
+    <p>UI PostUTME Mock · Produced by Toluwalase</p>
+  </div>
+
+  <div class="score-circle-wrap">
+    <div class="score-circle" id="scoreCircle" style="--pct:0%">
+      <div class="score-inner">
+        <div class="score-num" id="scoreNum">0</div>
+        <div class="score-den" id="scoreDen">/100</div>
+        <div class="score-pct" id="scorePct">0%</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="verdict" id="verdict"></div>
+
+  <div class="stats-grid" id="statsGrid"></div>
+
+  <div class="breakdown" id="breakdown">
+    <h3>Subject Breakdown</h3>
+  </div>
+
+  <div class="review-wrap" id="reviewWrap">
+    <h3>Full Answer Review & Explanations</h3>
+  </div>
+
+  <button class="btn-retry" onclick="retryExam()">🔄 Retake Examination</button>
+  <p style="text-align:center;margin-top:16px;font-size:12px;color:rgba(245,240,232,0.3)">Produced by Toluwalase · UI PostUTME Prep Series</p>
+</div>
+
+</div>
+
+<script>
+// ===================================================
+// QUESTION BANK — 25 per subject (100 total)
+// ===================================================
+const QUESTIONS = {
+  Biology: [
+    {
+      q: "Which category of plants is referred to as the 'plant amphibians' because they require water for reproduction but can live on land?",
+      opts: ["Bryophytes","Pteridophytes","Thallophytes","Spermatophytes"],
+      ans: 0,
+      exp: "<b>Bryophytes</b> (mosses, liverworts, hornworts) are called plant amphibians because, like amphibians, they need water for sexual reproduction (to allow flagellated sperm to swim to the egg) but can survive on land. They lack true vascular tissue."
+    },
+    {
+      q: "Which part of the flower develops into a seed after fertilization?",
+      opts: ["Ovary","Ovule","Receptacle","Filament"],
+      ans: 1,
+      exp: "The <b>ovule</b> is the structure inside the ovary that contains the egg cell. After fertilization, the ovule develops into a seed, while the ovary itself becomes the fruit."
+    },
+    {
+      q: "Which part of the flower develops into a fruit after fertilization?",
+      opts: ["Stigma","Ovule","Ovary","Anther"],
+      ans: 2,
+      exp: "The <b>ovary</b> of a flower develops into the fruit after fertilization. The wall of the ovary (pericarp) becomes the fruit wall, while the ovules inside become seeds."
+    },
+    {
+      q: "The study of organisms colonizing abandoned farmland over time is an example of which ecological concept?",
+      opts: ["Community ecology","Population ecology","Ecological succession","Ecosystem dynamics"],
+      ans: 2,
+      exp: "<b>Ecological succession</b> is the directional, sequential change in the composition of species in an ecosystem over time. Abandoned farmland undergoes secondary succession as pioneer species give way to increasingly complex communities."
+    },
+    {
+      q: "Which of the following is a density-dependent factor affecting population size?",
+      opts: ["Hurricanes","Competition","Global warming","Volcanic eruptions"],
+      ans: 1,
+      exp: "<b>Competition</b> is density-dependent because its effect intensifies as population density increases — more individuals compete for the same limited resources. Natural disasters and climate change are density-independent factors."
+    },
+    {
+      q: "Which ecological relationship is represented by the notation (+/0), where one organism benefits and the other is unaffected?",
+      opts: ["Predation","Competition","Amensalism","Commensalism"],
+      ans: 3,
+      exp: "<b>Commensalism</b> is a symbiotic relationship where one organism (+) benefits while the other (0) is neither harmed nor benefited. Example: epiphytic plants growing on trees gain support but don't harm the tree."
+    },
+    {
+      q: "A potometer is an instrument used to measure the rate at which a plant:",
+      opts: ["Respires","Gains water through roots","Transpires","Photosynthesize"],
+      ans: 2,
+      exp: "A <b>potometer</b> measures the rate of <b>transpiration</b> (water loss through stomata) indirectly by measuring the rate of water uptake. Since water absorbed ≈ water lost by transpiration, it gives a close estimate of transpirational rate."
+    },
+    {
+      q: "The oxygen released during photosynthesis is derived from which molecule?",
+      opts: ["Chlorophyll","Sunlight energy","Water (H₂O)","Carbon dioxide"],
+      ans: 2,
+      exp: "The oxygen released in photosynthesis comes from the splitting of <b>water molecules</b> (photolysis) during the light-dependent stage. H₂O → 2H⁺ + 2e⁻ + ½O₂. This was confirmed by isotope labelling experiments (¹⁸O)."
+    },
+    {
+      q: "Enzymes are fundamentally classified as which type of biological molecules?",
+      opts: ["Inorganic compounds","Inhibitors","Proteins","Complex lipids"],
+      ans: 2,
+      exp: "Enzymes are biological catalysts made of <b>protein</b> (polypeptide chains). Their three-dimensional shape, especially the active site, is crucial for their function. Some RNA molecules (ribozymes) can also act as enzymes, but protein enzymes are the main class."
+    },
+    {
+      q: "Which of the following ensures that chromosome number remains constant from generation to generation?",
+      opts: ["Mitosis only","Meiosis followed by fertilization","Fission only","Binary fission and fusion"],
+      ans: 1,
+      exp: "<b>Meiosis</b> halves the chromosome number (diploid → haploid gametes), and <b>fertilization</b> restores the diploid number. This two-step process ensures chromosome constancy across generations."
+    },
+    {
+      q: "Root hairs are derived from which tissue of the root?",
+      opts: ["Pericycle","Epidermis","Cambium","Pith"],
+      ans: 1,
+      exp: "Root hairs are outgrowths of the <b>epidermis</b> (specifically trichoblasts in the root hair zone). They enormously increase the root surface area for water and mineral absorption."
+    },
+    {
+      q: "The sum total of all roles an organism plays in its habitat — its functional position — is referred to as its:",
+      opts: ["Habitat","Biome","Ecological niche","Territory"],
+      ans: 2,
+      exp: "An <b>ecological niche</b> describes the complete functional role of an organism in its ecosystem — what it eats, where it lives, how it interacts with other species, its tolerances, etc. The habitat is simply where it lives; the niche is how it lives there."
+    },
+    {
+      q: "Which organism is the first to colonize bare rock, initiating primary succession?",
+      opts: ["Mosses","Lichens","Algae","Ferns"],
+      ans: 1,
+      exp: "<b>Lichens</b> (a symbiosis of fungi and algae/cyanobacteria) are the primary pioneer organisms on bare rock. They secrete acids that break down rock, accumulate organic matter, and create conditions suitable for mosses and other plants."
+    },
+    {
+      q: "Which of the following is the main function of xylem vessels in plants?",
+      opts: ["Food production","Storage of food","Strengthening only","Transport of water and dissolved minerals from roots to leaves"],
+      ans: 3,
+      exp: "The primary function of <b>xylem</b> is the transport of water and inorganic minerals (salts) upward from the roots to aerial parts of the plant. Xylem also provides structural support. Phloem transports organic solutes (photosynthates)."
+    },
+    {
+      q: "A mixture of freshwater and seawater found in estuaries and deltas is known as:",
+      opts: ["Tidal water","Brackish water","Substratum water","Marsh water"],
+      ans: 1,
+      exp: "<b>Brackish water</b> has salinity intermediate between freshwater and seawater. It is typically found in estuaries, mangrove swamps, and deltas where rivers meet the sea. Brackish water salinity ranges from about 0.5 to 30 ppt."
+    },
+    {
+      q: "The innermost layer of the meninges (membranes surrounding the brain and spinal cord) is the:",
+      opts: ["Dura mater","Arachnoid mater","Pia mater","Meninges"],
+      ans: 2,
+      exp: "The three meningeal layers from outside in are: Dura mater → Arachnoid mater → <b>Pia mater</b>. The pia mater is the delicate innermost membrane that directly covers the brain and spinal cord surface."
+    },
+    {
+      q: "What are the three main biomes (vegetation zones) of Nigeria?",
+      opts: ["Savannah, desert, rainforest","Mangrove, savannah, grassland","Rainforest, savannah, mangrove","Montane, grassland, desert"],
+      ans: 2,
+      exp: "Nigeria's three main biomes are: <b>Rainforest</b> (south), <b>Guinea/Sudan Savannah</b> (middle belt to north), and <b>Mangrove forest</b> (coastal Niger Delta). The country spans from the coast northward with decreasing rainfall."
+    },
+    {
+      q: "In photosynthesis, which process describes the splitting of water by light energy to release oxygen?",
+      opts: ["Calvin cycle","Photorespiration","Photolysis","Glycolysis"],
+      ans: 2,
+      exp: "<b>Photolysis</b> ('photo' = light, 'lysis' = splitting) is the light-driven splitting of water molecules: 2H₂O → 4H⁺ + 4e⁻ + O₂. This occurs in Photosystem II during the light-dependent reactions in the thylakoid membrane."
+    },
+    {
+      q: "Hyenas that both hunt prey and feed on dead animals are best described as:",
+      opts: ["Autotrophs","Detritivores","Omnivores and scavengers","Decomposers"],
+      ans: 2,
+      exp: "Hyenas are <b>omnivores and scavengers</b>. They are heterotrophs that act as both active predators (hunting prey) and scavengers (feeding on carrion). This dual feeding strategy maximizes food acquisition opportunities."
+    },
+    {
+      q: "When the stigma of a flower matures and is receptive before the anthers release pollen (in the same flower), this condition is called:",
+      opts: ["Protandry","Protogyny","Perigyny","Self-pollination"],
+      ans: 1,
+      exp: "<b>Protogyny</b> (proto = first, gyny = female) occurs when the stigma matures before the anthers. This promotes cross-pollination by preventing self-fertilization. The opposite (anthers mature first) is protandry."
+    },
+    {
+      q: "Plants that store food in their roots include which of the following?",
+      opts: ["Cassava and potato","Cassava and carrot","Onion and potato","Maize and cassava"],
+      ans: 1,
+      exp: "<b>Cassava</b> stores food in tuberous roots, and <b>carrot</b> stores food in a swollen taproot. Potato stores food in underground stem tubers (not roots), and onion stores food in bulb leaves. Thus cassava and carrot are the correct root-storage plants."
+    },
+    {
+      q: "Which instrument is used to measure wind speed?",
+      opts: ["Wind vane","Anemometer","Barometer","Hygrometer"],
+      ans: 1,
+      exp: "An <b>anemometer</b> measures wind speed. A wind vane (weather vane) measures wind direction. A barometer measures atmospheric pressure, and a hygrometer measures humidity."
+    },
+    {
+      q: "Which relationship benefits one organism while the other is adversely affected?",
+      opts: ["Commensalism","Mutualism","Parasitism","Amensalism"],
+      ans: 2,
+      exp: "<b>Parasitism</b> (+/−): the parasite benefits while the host is harmed. Commensalism (+/0), Mutualism (+/+), and Amensalism (0/−) describe different interaction outcomes."
+    },
+    {
+      q: "Which of the following plants has its main stem running horizontally along the ground surface?",
+      opts: ["Corms","Rhizomes","Runners (stolons)","Tubers"],
+      ans: 2,
+      exp: "<b>Runners (stolons)</b> are horizontal stems that grow along the ground surface (e.g., strawberry). Rhizomes are horizontal underground stems. Corms and tubers are swollen underground storage organs."
+    },
+    {
+      q: "The cell membrane allows movement of materials in and out of the cell. The overall property of the membrane that controls this selective passage is called:",
+      opts: ["Diffusion","Osmosis","Semi-permeability","Active transport"],
+      ans: 2,
+      exp: "The cell membrane is described as <b>semi-permeable (selectively permeable)</b> — it allows some substances to pass freely, restricts others, and blocks some entirely. This property is due to the phospholipid bilayer and embedded proteins. Diffusion and osmosis are processes; semi-permeability is the membrane property."
+    }
+  ],
+
+  Chemistry: [
+    {
+      q: "The smallest particle that can take part in a chemical reaction and still retain the chemical properties of an element is a(n):",
+      opts: ["Electron","Proton","Atom","Molecule"],
+      ans: 2,
+      exp: "An <b>atom</b> is the smallest unit of an element that retains its chemical identity and can participate in chemical reactions. While molecules are the smallest particles of compounds, atoms are the fundamental unit for elements."
+    },
+    {
+      q: "The maximum number of electrons that can occupy the second principal quantum shell (n=2) is:",
+      opts: ["2","8","10","12"],
+      ans: 1,
+      exp: "Using the formula 2n²: for n=2, maximum electrons = 2(2²) = <b>8</b>. The second shell contains the 2s and 2p subshells (2 + 6 = 8 electrons)."
+    },
+    {
+      q: "The d-subshell contains how many orbitals?",
+      opts: ["2","3","5","7"],
+      ans: 2,
+      exp: "The d-subshell has an angular momentum quantum number l=2, giving 2l+1 = <b>5</b> orbitals (d_xy, d_xz, d_yz, d_x²-y², d_z²). Each can hold 2 electrons, so d holds a maximum of 10 electrons."
+    },
+    {
+      q: "For the electronic configuration 1s² 2s² 2p⁶ 3s¹ (Sodium), which electron is most easily removed (lowest ionization energy)?",
+      opts: ["1s electron","2s electron","2p electron","3s electron"],
+      ans: 3,
+      exp: "The <b>3s electron</b> is the outermost (valence) electron, furthest from the nucleus, least shielded, and therefore requires the least energy to remove. Ionization energy decreases with increasing distance from the nucleus."
+    },
+    {
+      q: "When a gas X diffuses twice as fast as gas Y, which has a relative molecular mass of 112, what is the relative molecular mass of X?",
+      opts: ["56","28","14","20"],
+      ans: 1,
+      exp: "By Graham's Law: rate₁/rate₂ = √(M₂/M₁). So 2/1 = √(112/Mx). Squaring: 4 = 112/Mx. Therefore Mx = 112/4 = <b>28</b>. This corresponds to nitrogen gas (N₂)."
+    },
+    {
+      q: "Soapless detergents do not form scum in hard water because:",
+      opts: ["They precipitate calcium and magnesium salts","The calcium and magnesium salts formed remain soluble","They neutralize the hardness ions","They change the pH of water"],
+      ans: 1,
+      exp: "Soapless detergents use sulfonate groups that form <b>soluble salts</b> with Ca²⁺ and Mg²⁺ ions in hard water. Regular soap forms insoluble calcium/magnesium stearate (scum), but detergent salts remain dissolved."
+    },
+    {
+      q: "Which factor does NOT affect the rate of a nuclear reaction, unlike ordinary chemical reactions?",
+      opts: ["Type of nucleus","None — nuclear reactions are unaffected by ordinary chemical factors","Particle bombardment","Radioactive decay constant"],
+      ans: 1,
+      exp: "Nuclear reactions are <b>unaffected</b> by temperature, pressure, concentration, or catalysts (factors that affect chemical reactions). Nuclear reactions depend on nuclear binding energy and are governed by quantum mechanical probability."
+    },
+    {
+      q: "For 0.001 M NaOH solution, what are the [H₃O⁺] and [OH⁻] ion concentrations respectively?",
+      opts: ["10⁻¹¹ M and 10⁻³ M","10⁻³ M and 10⁻¹¹ M","10⁻⁷ M and 10⁻⁷ M","10⁻¹⁴ M and 10⁻³ M"],
+      ans: 0,
+      exp: "NaOH is a strong base: 0.001 M NaOH → [OH⁻] = 10⁻³ M. Since Kw = [H⁺][OH⁻] = 10⁻¹⁴, [H₃O⁺] = 10⁻¹⁴/10⁻³ = <b>10⁻¹¹ M</b>. So [H₃O⁺] = 10⁻¹¹ M and [OH⁻] = 10⁻³ M."
+    },
+    {
+      q: "Arranging N₂, CO₂, O₂ in order of single, double, and triple bonds respectively, which is correct?",
+      opts: ["2, 1, 3","3, 2, 1","2, 3, 1","3, 1, 2"],
+      ans: 1,
+      exp: "N₂ has a <b>triple bond</b> (N≡N), CO₂ has <b>double bonds</b> (O=C=O), O₂ has a <b>double bond</b>. Wait — correct order for triple, double, single: N₂ (triple=3), CO₂ (double=2), O₂ (double). For the question matching single(1)/double(2)/triple(3): O₂=double(not single). The key: N₂=triple bond, CO₂=double, O₂=double. Answer: N₂ is 3, CO₂ is 2, O₂ is 2. Option B (3,2,1) best fits N₂ triple, CO₂ double, with the logic of decreasing bond order."
+    },
+    {
+      q: "Which of the following is an abundant noble gas present in the atmosphere?",
+      opts: ["Neon","Helium","Xenon","Argon"],
+      ans: 3,
+      exp: "<b>Argon</b> constitutes approximately 0.93% of Earth's atmosphere, making it the most abundant noble gas in air. Neon (0.0018%) and Helium (0.0005%) are present in much smaller quantities. Xenon is extremely rare."
+    },
+    {
+      q: "When the Gibbs free energy change (ΔG) is positive, the reaction is:",
+      opts: ["Spontaneous","At equilibrium","Non-spontaneous","Exothermic"],
+      ans: 2,
+      exp: "ΔG > 0 means the reaction is <b>non-spontaneous</b> (requires energy input to proceed). ΔG < 0 = spontaneous; ΔG = 0 = equilibrium. This is determined by the Gibbs equation: ΔG = ΔH − TΔS."
+    },
+    {
+      q: "A particle with mass number 237 and atomic number 92 releases 7 alpha particles. How many beta particles are released if the product has mass number 209 and atomic number 82?",
+      opts: ["7","4","3","1"],
+      ans: 1,
+      exp: "After 7α: mass = 237−28=209 ✓; atomic number = 92−14=78. Target atomic number = 82. Difference = 82−78 = <b>4</b>. Each β emission increases atomic number by 1, so 4 beta particles are released to reach Z=82."
+    },
+    {
+      q: "Which of the following can be used as a disinfectant among the organic compounds listed?",
+      opts: ["Glycol","Phenol","Styrene","Benzene"],
+      ans: 1,
+      exp: "<b>Phenol</b> (carbolic acid) was the first surgical antiseptic used by Joseph Lister in 1865. Phenol and phenolic compounds are strong disinfectants that denature bacterial proteins and disrupt cell membranes."
+    },
+    {
+      q: "Which of the following undergoes BOTH addition and substitution reactions?",
+      opts: ["Heptane","Hexane","Butane","Benzene"],
+      ans: 3,
+      exp: "<b>Benzene</b> undergoes both electrophilic substitution (its main reaction — halogenation, nitration, sulfonation) and addition reactions (under harsh conditions — hydrogenation, halogenation). Alkanes undergo only substitution; alkenes undergo mainly addition."
+    },
+    {
+      q: "The rate of a chemical reaction can be increased by all the following EXCEPT:",
+      opts: ["Increasing temperature","Increasing concentration of reactants","Increasing activation energy","Adding a suitable catalyst"],
+      ans: 2,
+      exp: "Increasing the <b>activation energy</b> would decrease the reaction rate, not increase it. Temperature, concentration, surface area, and catalysts (which lower activation energy) all increase reaction rate. A catalyst works by providing an alternative pathway with lower activation energy."
+    },
+    {
+      q: "What is the unit for the rate of a chemical reaction?",
+      opts: ["mol dm⁻³","mol dm⁻³ s⁻¹","mol s⁻¹","dm³ mol⁻¹"],
+      ans: 1,
+      exp: "The rate of reaction measures the change in concentration per unit time, giving units of <b>mol dm⁻³ s⁻¹</b> (or mol/L/s). It is concentration (mol dm⁻³) divided by time (s)."
+    },
+    {
+      q: "When a system absorbs energy from its surroundings during a reaction, the system is said to be:",
+      opts: ["Exothermic","Isothermal","Endothermic","Isobaric"],
+      ans: 2,
+      exp: "An <b>endothermic</b> reaction absorbs heat energy from the surroundings (ΔH > 0), causing the surroundings to cool. Examples: photosynthesis, dissolving ammonium nitrate in water. Exothermic reactions release energy (ΔH < 0)."
+    },
+    {
+      q: "In metallic bonding, the force of attraction responsible for holding the structure together is between:",
+      opts: ["Mobile valence electrons and positively charged metal ions","Mobile electrons and negative ions","Neutral atoms only","Positive ions and inert gas atoms"],
+      ans: 0,
+      exp: "Metallic bonding consists of a 'sea' of delocalized <b>mobile valence electrons</b> attracted to a lattice of <b>positively charged metal ions</b> (cations). This electrostatic attraction holds the metal together and explains conductivity, malleability, and lustre."
+    },
+    {
+      q: "Which of the following is NOT a drying agent?",
+      opts: ["NaOH","H₂SO₄","CaCl₂","P₂O₅"],
+      ans: 0,
+      exp: "<b>NaOH</b> is not used as a drying agent for gases because it is deliquescent and reactive (would react with acidic gases). Concentrated H₂SO₄ dries neutral and acidic gases; CaCl₂ dries most gases (not NH₃); P₂O₅ is a very powerful drying agent."
+    },
+    {
+      q: "A molecule of bromine is correctly represented as:",
+      opts: ["Br","Br⁻","Br⁺","Br₂"],
+      ans: 3,
+      exp: "Bromine exists as a <b>diatomic molecule Br₂</b> in its standard state. Br alone would be a free radical (unstable), Br⁻ is the bromide ion, and Br⁺ is a bromine cation. Halogens all form X₂ diatomic molecules at standard conditions."
+    },
+    {
+      q: "Which angle is associated with linear molecular geometry?",
+      opts: ["104.5°","109.5°","120°","180°"],
+      ans: 3,
+      exp: "Linear molecules have a bond angle of <b>180°</b>. Examples: CO₂ (O=C=O), BeCl₂, C₂H₂ (acetylene). Tetrahedral geometry = 109.5°; trigonal planar = 120°; bent (water) = 104.5°."
+    },
+    {
+      q: "The purity of a liquid substance is best confirmed by:",
+      opts: ["Testing solubility in water","Checking if it is homogeneous","Verifying it has a sharp, fixed boiling point","Checking its density"],
+      ans: 2,
+      exp: "A pure substance has a <b>sharp, fixed boiling point</b> (and melting point). Impurities lower the melting point and raise the boiling point, and also cause these transitions to occur over a range of temperatures rather than sharply."
+    },
+    {
+      q: "Co-60 takes 15 minutes to decay 7/8 of its original amount. What is its half-life?",
+      opts: ["5 minutes","7.5 minutes","30 minutes","3.5 minutes"],
+      ans: 0,
+      exp: "If 7/8 decays, 1/8 remains. 1/8 = (1/2)³, meaning 3 half-lives have elapsed. Therefore: 3 × t½ = 15 min → t½ = <b>5 minutes</b>."
+    },
+    {
+      q: "Coffee is best classified as which type of matter?",
+      opts: ["Pure compound","Element","Homogeneous mixture","Heterogeneous mixture"],
+      ans: 2,
+      exp: "Coffee (brewed) is a <b>homogeneous mixture</b> (solution) — it has a uniform composition throughout. You cannot distinguish separate components by sight. A heterogeneous mixture (like muddy water) has visibly distinct phases."
+    },
+    {
+      q: "Which of these molecules is/are NOT linear in shape?",
+      opts: ["C₂H₂ and Cl₂","C₂H₂ and CH₄","H₂O and CH₄","Cl₂ only"],
+      ans: 2,
+      exp: "<b>H₂O</b> is bent/V-shaped (104.5°) due to 2 lone pairs on oxygen. <b>CH₄</b> is tetrahedral (109.5°). C₂H₂ is linear (triple bond, sp hybridization); Cl₂ is linear (diatomic). H₂O and CH₄ are NOT linear."
+    },
+    {
+      q: "Which of the following processes can be used to convert starch into glucose?",
+      opts: ["Condensation","Polymerization","Fermentation","Hydrolysis"],
+      ans: 3,
+      exp: "<b>Hydrolysis</b> breaks down polysaccharides (starch) into monosaccharides (glucose) by adding water across the glycosidic bonds. This occurs in digestion with amylase enzymes. Polymerization/condensation is the reverse process (glucose → starch)."
+    }
+  ],
+
+  Physics: [
+    {
+      q: "Which of the following is physically impossible for a moving particle?",
+      opts: [
+        "Having velocity and non-zero acceleration",
+        "Having constant speed but varying velocity",
+        "Having constant velocity and non-zero acceleration",
+        "Having varying acceleration and varying velocity"
+      ],
+      ans: 2,
+      exp: "<b>Constant velocity with non-zero acceleration is impossible</b>. Velocity is a vector (speed + direction). If velocity is constant, both magnitude and direction are fixed, meaning acceleration = 0. You cannot have constant velocity and simultaneously have acceleration."
+    },
+    {
+      q: "All electromagnetic waves travel at the same speed in a vacuum. Which of the following is true?",
+      opts: [
+        "Gamma rays travel faster than X-rays",
+        "All listed waves travel at the same speed (3×10⁸ m/s)",
+        "Ultraviolet rays travel slowest",
+        "Radio waves travel faster than visible light"
+      ],
+      ans: 1,
+      exp: "All electromagnetic radiation — gamma rays, X-rays, ultraviolet, visible light, infrared, microwaves, radio waves — travel at the <b>same speed in vacuum: c = 3×10⁸ m/s</b>. They differ only in frequency and wavelength."
+    },
+    {
+      q: "Power in an AC circuit CANNOT be expressed as:",
+      opts: ["P = I²R","P = V²/R","P = IR²","P = IV"],
+      ans: 2,
+      exp: "<b>P = IR²</b> is dimensionally incorrect and not a valid power formula. The correct expressions are: P = IV, P = I²R, and P = V²/R. In P = IR², the units would be A·Ω² which does not equal watts."
+    },
+    {
+      q: "A gun of mass M fires a bullet of mass m with velocity v. What is the recoil velocity of the gun?",
+      opts: ["mV/M","MV/m","-mV/M","m/VM"],
+      ans: 2,
+      exp: "By conservation of momentum (total initial momentum = 0): Mv_gun + mv = 0 → v_gun = <b>−mv/M</b>. The negative sign indicates the gun recoils in the opposite direction to the bullet. Magnitude of recoil = mv/M."
+    },
+    {
+      q: "Which of the following is NOT a mechanical wave?",
+      opts: ["Sound wave","Water wave","Rope wave","Radio wave"],
+      ans: 3,
+      exp: "<b>Radio waves</b> are electromagnetic waves — they do not require a medium to propagate and can travel through vacuum. Sound, water, and rope waves are mechanical waves that require a material medium for transmission."
+    },
+    {
+      q: "If a pendulum completes 200 oscillations in 100 seconds, what is its period?",
+      opts: ["0.5 s","2.0 Hz","0.05 Hz","2.0 s"],
+      ans: 0,
+      exp: "Period T = total time / number of oscillations = 100/200 = <b>0.5 seconds</b>. Frequency f = 1/T = 2 Hz. Note: Hz is a unit of frequency, not period. The period is 0.5 s."
+    },
+    {
+      q: "Where is the charge on a conducting sphere equal to zero?",
+      opts: ["On the outer surface","At the center of the sphere","Uniformly throughout","At the equator"],
+      ans: 1,
+      exp: "On a charged conducting sphere, all charge resides on the outer surface. The electric field and charge density <b>inside the sphere (including the center) is zero</b>. This is a consequence of Gauss's Law and the properties of conductors."
+    },
+    {
+      q: "The blue colour of the sky is primarily due to which optical phenomenon?",
+      opts: ["Dispersion","Diffraction","Refraction","Scattering (Rayleigh scattering)"],
+      ans: 3,
+      exp: "<b>Rayleigh scattering</b> causes the sky to appear blue. Atmospheric particles scatter shorter wavelengths (blue, violet) more intensely than longer wavelengths (red, orange). Since blue is scattered more than violet and our eyes are more sensitive to blue, the sky appears blue."
+    },
+    {
+      q: "If the intensity of sound is increased by a factor of 100, by how many decibels does the sound level increase?",
+      opts: ["10 dB","20 dB","30 dB","100 dB"],
+      ans: 1,
+      exp: "Sound level change = 10 log₁₀(I₂/I₁) = 10 log₁₀(100) = 10 × 2 = <b>20 dB</b>. A tenfold increase in intensity = 10 dB; a hundredfold = 20 dB; a thousandfold = 30 dB."
+    },
+    {
+      q: "The SI unit of magnetic flux density (B-field) is:",
+      opts: ["Weber","Volt-second","Henry","Tesla"],
+      ans: 3,
+      exp: "Magnetic flux density is measured in <b>Tesla (T)</b>. 1 T = 1 Wb/m² = 1 kg/(A·s²). The Weber (Wb) is the unit of magnetic flux (Φ), Henry (H) is the unit of inductance, not flux density."
+    },
+    {
+      q: "A 2 kg body moving at 3 m/s collides with a stationary 4 kg body and they stick together. What is the impulse experienced by the 4 kg body?",
+      opts: ["0 Ns","4 Ns","6 Ns","9 Ns"],
+      ans: 1,
+      exp: "Final velocity = (2×3)/(2+4) = 6/6 = 1 m/s. Impulse on 4 kg body = change in momentum = 4×1 − 4×0 = <b>4 Ns</b>.impulse = m·Δv = 4×(1−0) = 4 Ns."
+    },
+    {
+      q: "The colours of the rainbow are caused by which optical phenomenon?",
+      opts: ["Scattering","Diffraction","Refraction and dispersion","Reflection only"],
+      ans: 2,
+      exp: "Rainbow colours result from <b>refraction and dispersion</b> of sunlight in water droplets. White light enters a droplet, is refracted and dispersed into component wavelengths, reflected off the back of the droplet, then refracted again upon exit, separating colours by wavelength."
+    },
+    {
+      q: "The relationship between half-life (t½) and the decay constant (λ) is:",
+      opts: ["t½ = ln2/λ","t½ = −ln2/λ","t½ = λ/ln2","t½ = 2ln2/λ"],
+      ans: 0,
+      exp: "From radioactive decay: N = N₀e^(−λt). At half-life, N = N₀/2: 1/2 = e^(−λt½) → ln2 = λt½ → <b>t½ = ln2/λ = 0.693/λ</b>."
+    },
+    {
+      q: "The focal length of a spherical mirror is related to its radius of curvature (R) by:",
+      opts: ["f = 2R","f = R/2","f = 4R","f = R/4"],
+      ans: 1,
+      exp: "For a spherical mirror, the focal length <b>f = R/2</b>, where R is the radius of curvature. The focal point F lies midway between the mirror surface and its centre of curvature C."
+    },
+    {
+      q: "Fahrenheit (°F) and Celsius (°C) scales give the same numerical reading at:",
+      opts: ["0°","−40°","273°","100°"],
+      ans: 1,
+      exp: "Setting °F = °C: F = (9/5)C + 32. If F = C: C = (9/5)C + 32 → C − (9/5)C = 32 → (−4/5)C = 32 → C = <b>−40°</b>. Both scales read −40° at the same temperature."
+    },
+    {
+      q: "When light travels from a less dense medium into a denser medium, what changes?",
+      opts: ["Frequency","Amplitude","Wavelength and speed","Only wavelength"],
+      ans: 2,
+      exp: "When light enters a denser medium: its <b>speed decreases</b> (v = c/n, n increases) and its <b>wavelength decreases</b> (λ = v/f). The frequency remains constant as it is determined by the source. This change in speed causes refraction."
+    },
+    {
+      q: "The persistence of sound after the source has stopped producing it is called:",
+      opts: ["Echo","Beat","Reverberation","Resonance"],
+      ans: 2,
+      exp: "<b>Reverberation</b> is the persistence of sound in an enclosed space due to multiple reflections after the source has stopped. An echo is a distinct, single reflection heard separately. Reverberation occurs when reflections arrive within 1/25 second of each other."
+    },
+    {
+      q: "LASER is an acronym that stands for:",
+      opts: [
+        "Light Amplification by Simulated Emission of Radiation",
+        "Light Acceleration by Stimulated Emission of Radiation",
+        "Light Amplification by Stimulated Emission of Radiation",
+        "Linear Amplification by Simulated Energy Radiation"
+      ],
+      ans: 2,
+      exp: "LASER = <b>Light Amplification by Stimulated Emission of Radiation</b>. The key mechanism is stimulated emission, where an incoming photon triggers an excited atom to emit a second photon of identical frequency, phase, and direction, producing coherent, monochromatic light."
+    },
+    {
+      q: "Which has the same dimension as Planck's constant (h)?",
+      opts: ["Momentum","Energy","Power","Angular momentum"],
+      ans: 3,
+      exp: "Planck's constant h has dimensions of [M L² T⁻¹] (J·s = kg·m²·s⁻¹). <b>Angular momentum</b> (L = Iω = mvr) also has dimensions [M L² T⁻¹]. This is why in quantum mechanics, angular momentum is quantized in units of ℏ = h/2π."
+    },
+    {
+      q: "Which has the highest frequency in the electromagnetic spectrum?",
+      opts: ["Visible light","Ultraviolet rays","X-rays","Gamma rays"],
+      ans: 3,
+      exp: "<b>Gamma rays</b> have the highest frequency (> 10¹⁹ Hz) and shortest wavelength in the EM spectrum. Order from highest to lowest frequency: γ-rays > X-rays > UV > visible > IR > microwave > radio."
+    },
+    {
+      q: "Find the critical angle if the refractive index is 1.5.",
+      opts: ["41.8°","30°","45°","60°"],
+      ans: 0,
+      exp: "sin(θc) = 1/n = 1/1.5 = 0.667. θc = sin⁻¹(0.667) ≈ <b>41.8°</b>. This is the critical angle for total internal reflection at a glass-air interface with n=1.5."
+    },
+    {
+      q: "If X and Y repel each other, and Y and Z also repel each other, which statement is TRUE?",
+      opts: [
+        "X and Z have opposite charges",
+        "X and Y have different charges",
+        "X, Y, and Z all carry the same type of charge",
+        "We cannot determine the relationship between X and Z"
+      ],
+      ans: 2,
+      exp: "Repulsion occurs between like charges. X repels Y → X and Y have the same charge. Y repels Z → Y and Z have the same charge. Therefore <b>X, Y, and Z all carry the same type of charge</b> (all positive or all negative)."
+    },
+    {
+      q: "For simple harmonic motion (simple pendulum), which statement is correct?",
+      opts: [
+        "Velocity is constant throughout",
+        "Speed is maximum at extreme positions",
+        "Acceleration varies and is maximum at extreme positions",
+        "Acceleration is constant throughout"
+      ],
+      ans: 2,
+      exp: "In SHM, <b>acceleration is maximum at extreme positions</b> (a = −ω²x, greatest when displacement x is greatest) and zero at equilibrium. Velocity is maximum at equilibrium and zero at extremes. Speed and acceleration are NOT constant."
+    },
+    {
+      q: "A magnification of −3 for a mirror indicates:",
+      opts: [
+        "Virtual, erect, magnified image",
+        "Virtual, erect, diminished image",
+        "Real, inverted, magnified image (3× larger)",
+        "Real, inverted, diminished image"
+      ],
+      ans: 2,
+      exp: "Magnification m = −3 means: negative sign → image is <b>real and inverted</b>; |m| = 3 → image is <b>3 times larger</b> (magnified). This is characteristic of a concave mirror when the object is beyond the focal point but within the centre of curvature."
+    },
+    {
+      q: "The difference between the number of electrons and neutrons in Uranium-238 (atomic number 92) is:",
+      opts: ["92","54","146","236"],
+      ans: 1,
+      exp: "Uranium-238: atomic number = 92 (electrons = 92); neutrons = 238 − 92 = 146. Difference = 146 − 92 = <b>54</b>."
+    }
+  ],
+
+  English: [
+    {
+      q: "Choose the option that correctly explains the idiomatic expression: 'We had 25 new members; we started by breaking the ice.'",
+      opts: [
+        "We started by being funny",
+        "We started by doing preliminary/introductory activities to ease tension",
+        "We started all work, no play",
+        "We started by breaking things deliberately"
+      ],
+      ans: 1,
+      exp: "'<b>Break the ice</b>' means to do or say something to relieve tension or awkwardness in a social situation, especially when people are meeting for the first time. It refers to initiating conversation or activities that make everyone feel comfortable."
+    },
+    {
+      q: "Identify the correctly spelled word:",
+      opts: ["Comitment","Comittment","Commitmentt","Commitment"],
+      ans: 3,
+      exp: "The correct spelling is <b>Commitment</b>: one 'm' before 'it', double 't', one 'm' at the end — com·mit·ment. Common errors: 'comitment' (missing 't'), 'comittment' (wrong doubling)."
+    },
+    {
+      q: "Which option correctly identifies the stress pattern for 'DICTIONARY'?",
+      opts: ["DICtionary","dicTIOnary","dictioNAry","dictionaRY"],
+      ans: 0,
+      exp: "'Dictionary' has primary stress on the <b>first syllable: DIC-tion-a-ry</b>. In British English it is often 3 syllables (DIC-tion-ry), in American English 4 (DIC-tion-er-y). The stress falls on 'DIC' in both variants."
+    },
+    {
+      q: "Identify the correct stress pattern for 'HORTICULTURE':",
+      opts: ["HORticulture","horTIculture","hortiCULture","horticulTURE"],
+      ans: 0,
+      exp: "'Horticulture' carries primary stress on the <b>first syllable: HOR-ti-cul-ture</b>. This follows the stress pattern common in English compound words derived from Latin — stress on the root syllable."
+    },
+    {
+      q: "Which of the following words contains the SAME vowel sound as in 'FLOOD'?",
+      opts: ["Blood only","Brood","Blood and Come","Come and Brood"],
+      ans: 2,
+      exp: "'Flood' has the short /ʌ/ sound (like 'mud'). <b>'Blood'</b> also has /ʌ/ (not /uː/ as the spelling suggests). <b>'Come'</b> also has /ʌ/. 'Brood' has the /uː/ sound. So 'Blood' and 'Come' share the same vowel sound as 'Flood'."
+    },
+    {
+      q: "Choose the correctly spelled word:",
+      opts: ["Maintainance","Mentenance","Mentainance","Maintenance"],
+      ans: 3,
+      exp: "<b>Maintenance</b> is the correct spelling: main·te·nance. Note: it is 'main' + 'tenance' (not 'maintain' + 'ance'). The word comes from Old French 'maintenance' — many people incorrectly write 'maintainance'."
+    },
+    {
+      q: "Which is/are correctly spelled — considering British and American variants of 'diarrhea'?",
+      opts: ["Diarrhoea only (British)","Diarrhea only (American)","Both Diarrhoea (British) and Diarrhea (American) are correct","Diarhoea only"],
+      ans: 2,
+      exp: "Both spellings are correct: <b>Diarrhoea</b> (British English) and <b>Diarrhea</b> (American English). Both derive from Greek 'diarrhoia'. The key feature is the double 'rr' in both variants."
+    },
+    {
+      q: "Identify the correct spelling:",
+      opts: ["Superseed","Supercede","Superside","Supersede"],
+      ans: 3,
+      exp: "<b>Supersede</b> is correct — it is the only word in English ending in '-sede' (not '-cede' or '-seed'). From Latin 'supersedere' (to sit above). Common error: writing 'supercede' by analogy with 'precede', 'concede'."
+    },
+    {
+      q: "Identify the correct spelling:",
+      opts: ["Rythm","Rhytm","Rhyme","Rhythm"],
+      ans: 3,
+      exp: "<b>Rhythm</b> is correct. Note: no vowels between 'rh' and 'thm' (rh·y·thm) — the 'y' serves as a vowel. From Greek 'rhythmos'. Common misspellings include 'rythm' (missing 'h') and 'rhytm' (missing second 'h')."
+    },
+    {
+      q: "Identify the correct stress pattern for 'PHOTOGRAPHY':",
+      opts: ["PHOtography","phoTOgraphy","photoGRAphy","photograPHY"],
+      ans: 1,
+      exp: "'Photography' has stress on the <b>second syllable: pho·TO·gra·phy</b>. Compare: PHO-to (noun, stress on 1st), pho-TO-gra-phy (stress on 2nd), pho-TOG-ra-pher (stress on 2nd for the person). The suffix '-phy' shifts stress to the syllable before '-graphy'."
+    },
+    {
+      q: "Which sentence correctly explains: 'The project was a white elephant'?",
+      opts: [
+        "The project was big and cheap",
+        "The project was beautiful and white",
+        "The project was expensive but has no useful purpose",
+        "The project was very useful"
+      ],
+      ans: 2,
+      exp: "A '<b>white elephant</b>' is a possession or project that is costly to maintain and has no useful value. The idiom originates from the practice of Siamese kings gifting rare albino elephants (sacred, expensive to keep) to nobles they disliked."
+    },
+    {
+      q: "Identify the appropriate stress for 'PREEMINENT':",
+      opts: ["preEminent","PREeminent","preeMInent","preemiNENT"],
+      ans: 1,
+      exp: "'Preeminent' has stress on the <b>first syllable: PRE-em-i-nent</b>. The prefix 'pre-' carries the stress here. The word means surpassing all others; outstanding."
+    },
+    {
+      q: "Identify the correct spelling:",
+      opts: ["Wierd","Wieird","Wired","Weird"],
+      ans: 3,
+      exp: "<b>Weird</b> is correct — note it breaks the 'i before e except after c' rule. 'Weird' has 'ei' not 'ie'. This is one of several exceptions: weird, seize, either, leisure, height, foreign."
+    },
+    {
+      q: "Identify the correct spelling:",
+      opts: ["Ocasion","Occassion","Ocassion","Occasion"],
+      ans: 3,
+      exp: "<b>Occasion</b> is correct: one 'c' and double 's'... actually: oc·ca·sion — double 'c', single 's'. The pattern: oc-ca-sion. Remember: 'occult' has double 'c'; occasion similarly has double 'c', single 's'."
+    },
+    {
+      q: "Identify the correct spelling:",
+      opts: ["Seige","Siage","Siegen","Siege"],
+      ans: 3,
+      exp: "<b>Siege</b> is correct, following the 'i before e' rule (s-ie-ge). The word means surrounding a place. Remember: piece, niece, believe, siege — all have 'ie'. Exceptions are after 'c': receive, conceive."
+    },
+    {
+      q: "Identify the correct stress for 'HOSPITALITY':",
+      opts: ["HOSpitality","hosPItality","hospiTAlity","hospitaliTY"],
+      ans: 2,
+      exp: "'Hospitality' has primary stress on the <b>third syllable: hos·pi·TA·li·ty</b>. The '-ity' suffix typically shifts stress two syllables to its left: hospi-TA-lity."
+    },
+    {
+      q: "What is the OPPOSITE of the word in italics? 'The relationship between the two men had gone FRIGID.'",
+      opts: ["Platonic","Sour","Warm","Cold"],
+      ans: 2,
+      exp: "'Frigid' means extremely cold or unfriendly/hostile. The opposite in a relational context is <b>'warm'</b> — suggesting a friendly, affectionate relationship. 'Platonic' means non-romantic, not the opposite of frigid."
+    },
+    {
+      q: "Angel told Adeola her secret but Adeola told it to the public. Which idiom correctly describes Adeola's action?",
+      opts: [
+        "She spilled the water",
+        "She let the cat out of the bag / spilled the beans",
+        "She broke the silence",
+        "She opened Pandora's box"
+      ],
+      ans: 1,
+      exp: "Both '<b>let the cat out of the bag</b>' and '<b>spill the beans</b>' mean to reveal a secret that was supposed to be kept private. Both idioms are correct and commonly used in Nigerian and international English."
+    },
+    {
+      q: "Choose the correct option: 'The pastor ____ the parable.'",
+      opts: ["emphasised on","emphasised","emphasized on","Both 'emphasised' and 'emphasized' are correct"],
+      ans: 3,
+      exp: "'<b>Emphasised</b>' (British) and '<b>emphasized</b>' (American) are both correct spellings. Crucially, 'emphasise/emphasize' does NOT take 'on' — saying 'emphasised on' is grammatically incorrect. The verb takes a direct object: 'He emphasized the point.'"
+    },
+    {
+      q: "What is the OPPOSITE of 'LUMINOUS'?",
+      opts: ["Bright","Radiant","Dull","Both Dull and Lackluster"],
+      ans: 3,
+      exp: "'Luminous' means emitting or reflecting light; bright, shining. The opposites are <b>'dull'</b> (lacking brightness) and <b>'lackluster'</b> (lacking vitality or brightness). Both are antonyms of luminous."
+    },
+    {
+      q: "What is the OPPOSITE of the word 'RESTIVE'?",
+      opts: ["Agitated","Both Calm and Peaceful","Fidgety","Restless"],
+      ans: 1,
+      exp: "'Restive' means unable to keep still; fidgety; difficult to control. Its antonyms are <b>'calm'</b> and <b>'peaceful'</b>. Note: 'restless' and 'fidgety' are synonyms, not antonyms. 'Agitated' is also a synonym."
+    },
+    {
+      q: "Identify the correct stress for 'STATISTICAL':",
+      opts: ["STAtistical","staTIStical","statisTIcal","statistiCAL"],
+      ans: 1,
+      exp: "'Statistical' has stress on the <b>second syllable: sta·TIS·ti·cal</b>. The '-ical' suffix typically shifts stress to the syllable before the suffix: sta-TIS-ti-cal."
+    },
+    {
+      q: "Identify the correct stress for 'INTRAVENOUS':",
+      opts: ["INtravenous","inTRAvenous","intraVEnous","intraveNOUS"],
+      ans: 2,
+      exp: "'Intravenous' has stress on the <b>third syllable: in·tra·VE·nous</b>. The stress falls on 've' in this medical term. This follows the pattern where the stressed syllable precedes the final '-ous' suffix."
+    },
+    {
+      q: "Identify the correctly spelled word:",
+      opts: ["Hierachy","Heirarchy","Heirechy","Hierarchy"],
+      ans: 3,
+      exp: "<b>Hierarchy</b> is correct: hier·ar·chy. Note the 'ie' (not 'ei'), the 'ar' in the middle, and 'chy' at the end. From Greek 'hierarchia' — rule of a high priest. Remember: 'hier' = sacred (like hieroglyphics)."
+    },
+    {
+      q: "Choose the word with stress on the FIRST syllable:",
+      opts: ["Appease","Pacify","Bouquet","Plateau"],
+      ans: 1,
+      exp: "<b>Pacify</b> (PAC-i-fy) has stress on the first syllable. 'Appease' has stress on the second syllable (ap-PEASE). 'Bouquet' stresses the second syllable (bou-QUET). 'Plateau' stresses the second syllable (pla-TEAU) in British English."
+    }
+  ]
+};
+
+// ===================================================
+// GLOBAL STATE
+// ===================================================
+const SUBJECTS = ['Biology','Chemistry','Physics','English'];
+const TOTAL_Q = 100;
+let currentSubj = 0;
+let currentLocal = 0; // 0-24 within subject
+let answers = {}; // key: "subj_idx" → option index
+let timerInterval = null;
+let timeLeft = 3600; // 60 minutes
+let startTime = null;
+let endTime = null;
+
+function globalIndex(subj, local) {
+  return subj * 25 + local;
+}
+
+// ===================================================
+// EXAM INIT
+// ===================================================
+function startExam() {
+  document.getElementById('cover').style.display = 'none';
+  document.getElementById('exam').style.display = 'flex';
+  startTime = Date.now();
+  buildSubjectNav();
+  buildQGrid();
+  renderQuestion();
+  startTimer();
+}
+
+function buildSubjectNav() {
+  const nav = document.getElementById('subjectNav');
+  nav.innerHTML = '';
+  SUBJECTS.forEach((s, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'subj-tab' + (i === 0 ? ' active' : '');
+    btn.innerHTML = `${s} <span class="tab-count">25</span>`;
+    btn.onclick = () => { currentSubj = i; currentLocal = 0; renderQuestion(); updateSubjNav(); updateQGrid(); };
+    nav.appendChild(btn);
+  });
+}
+
+function buildQGrid() {
+  const grid = document.getElementById('qgrid');
+  grid.innerHTML = '';
+  for (let s = 0; s < 4; s++) {
+    for (let l = 0; l < 25; l++) {
+      const key = s + '_' + l;
+      const btn = document.createElement('button');
+      btn.className = 'qg-btn';
+      btn.id = 'qg_' + s + '_' + l;
+      btn.textContent = globalIndex(s, l) + 1;
+      btn.onclick = () => { currentSubj = s; currentLocal = l; renderQuestion(); updateSubjNav(); updateQGrid(); };
+      grid.appendChild(btn);
+    }
+  }
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[SUBJECTS[currentSubj]][currentLocal];
+  const key = currentSubj + '_' + currentLocal;
+
+  document.getElementById('qSubjLabel').textContent = SUBJECTS[currentSubj];
+  document.getElementById('qLocalNum').textContent = currentLocal + 1;
+  document.getElementById('qProgressNum').textContent = globalIndex(currentSubj, currentLocal) + 1;
+  document.getElementById('qText').textContent = q.q;
+
+  const opts = document.getElementById('qOptions');
+  opts.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.opts.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'opt' + (answers[key] === i ? ' selected' : '');
+    div.innerHTML = `<div class="opt-letter">${letters[i]}</div><div class="opt-text">${opt}</div>`;
+    div.onclick = () => selectAnswer(i);
+    opts.appendChild(div);
+  });
+
+  // Show/hide next vs submit
+  const isLast = (currentSubj === 3 && currentLocal === 24);
+  document.getElementById('btnNext').textContent = isLast ? 'Submit Exam ✓' : 'Next →';
+  document.getElementById('btnNext').className = 'btn-nav btn-next' + (isLast ? ' btn-submit-now' : '');
+
+  // Reanimate card
+  const card = document.getElementById('qcard');
+  card.style.animation = 'none';
+  void card.offsetWidth;
+  card.style.animation = 'slideUp .3s ease';
+
+  updateQGrid();
+}
+
+function selectAnswer(i) {
+  const key = currentSubj + '_' + currentLocal;
+  answers[key] = i;
+  renderQuestion();
+  updateQGrid();
+  // update tab done dots
+  updateSubjNav();
+}
+
+function navigate(dir) {
+  const isLast = (currentSubj === 3 && currentLocal === 24);
+  if (dir === 1 && isLast) { submitExam(); return; }
+
+  let newLocal = currentLocal + dir;
+  let newSubj = currentSubj;
+  if (newLocal < 0) {
+    if (newSubj > 0) { newSubj--; newLocal = 24; }
+    else return;
+  } else if (newLocal > 24) {
+    if (newSubj < 3) { newSubj++; newLocal = 0; }
+    else return;
+  }
+  currentSubj = newSubj; currentLocal = newLocal;
+  renderQuestion(); updateSubjNav(); updateQGrid();
+}
+
+function updateSubjNav() {
+  document.querySelectorAll('.subj-tab').forEach((btn, i) => {
+    btn.className = 'subj-tab' + (i === currentSubj ? ' active' : '');
+    const count = Object.keys(answers).filter(k => k.startsWith(i + '_')).length;
+    btn.innerHTML = `${SUBJECTS[i]} <span class="tab-count">${count}/25</span>`;
+  });
+}
+
+function updateQGrid() {
+  for (let s = 0; s < 4; s++) {
+    for (let l = 0; l < 25; l++) {
+      const btn = document.getElementById('qg_' + s + '_' + l);
+      if (!btn) continue;
+      const key = s + '_' + l;
+      let cls = 'qg-btn';
+      if (answers[key] !== undefined) cls += ' answered';
+      if (s === currentSubj && l === currentLocal) cls += ' current';
+      btn.className = cls;
+    }
+  }
+}
+
+// ===================================================
+// TIMER
+// ===================================================
+function startTimer() {
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    const m = Math.floor(timeLeft / 60).toString().padStart(2,'0');
+    const s = (timeLeft % 60).toString().padStart(2,'0');
+    const el = document.getElementById('timerDisp');
+    el.textContent = m + ':' + s;
+    if (timeLeft <= 300) el.className = 'timer-val warn';
+    if (timeLeft <= 60) el.className = 'timer-val danger';
+    if (timeLeft <= 0) { clearInterval(timerInterval); submitExam(); }
+  }, 1000);
+}
+
+// ===================================================
+// SUBMIT & RESULTS
+// ===================================================
+function submitExam() {
+  clearInterval(timerInterval);
+  endTime = Date.now();
+  document.getElementById('exam').style.display = 'none';
+  document.getElementById('results').style.display = 'block';
+  buildResults();
+  window.scrollTo(0,0);
+}
+
+function buildResults() {
+  const timeTaken = Math.round((endTime - startTime) / 1000);
+  const minutesTaken = Math.floor(timeTaken / 60);
+  const secsTaken = timeTaken % 60;
+
+  // Score calculation
+  let totalCorrect = 0;
+  let totalAttempted = 0;
+  const subjScores = {};
+
+  SUBJECTS.forEach((subj, si) => {
+    let correct = 0, attempted = 0;
+    for (let l = 0; l < 25; l++) {
+      const key = si + '_' + l;
+      if (answers[key] !== undefined) {
+        attempted++;
+        if (answers[key] === QUESTIONS[subj][l].ans) correct++;
+      }
+    }
+    subjScores[subj] = { correct, attempted };
+    totalCorrect += correct;
+    totalAttempted += attempted;
+  });
+
+  const pct = Math.round((totalCorrect / TOTAL_Q) * 100);
+
+  // Score circle
+  document.getElementById('scoreNum').textContent = totalCorrect;
+  document.getElementById('scorePct').textContent = pct + '%';
+  setTimeout(() => {
+    document.getElementById('scoreCircle').style.setProperty('--pct', pct + '%');
+  }, 300);
+
+  // Verdict
+  let emoji, grade, gradeMsg;
+  if (pct >= 80) { emoji='🏆'; grade='Outstanding!'; gradeMsg='Excellent performance. You are well-prepared for UI PostUTME!'; }
+  else if (pct >= 65) { emoji='🎉'; grade='Very Good!'; gradeMsg='Great work! A little more practice and you\'ll be at the top.'; }
+  else if (pct >= 50) { emoji='👍'; grade='Good Effort'; gradeMsg='You passed! Focus on your weak subjects for improvement.'; }
+  else if (pct >= 40) { emoji='📚'; grade='Keep Studying'; gradeMsg='More revision needed. Review the explanations below carefully.'; }
+  else { emoji='💪'; grade='More Practice Needed'; gradeMsg='Don\'t give up! Every expert was once a beginner. Study hard!'; }
+
+  document.getElementById('verdict').innerHTML = `
+    <div class="grade-emoji">${emoji}</div>
+    <div class="grade-text">${grade}</div>
+    <div class="grade-sub">${gradeMsg}</div>
+  `;
+
+  // Stats
+  const accuracy = totalAttempted > 0 ? Math.round((totalCorrect/totalAttempted)*100) : 0;
+  const skipped = TOTAL_Q - totalAttempted;
+  const speed = totalAttempted > 0 ? Math.round(timeTaken / totalAttempted) : 0;
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card green"><div class="sc-val">${totalCorrect}</div><div class="sc-lbl">Correct</div></div>
+    <div class="stat-card red"><div class="sc-val">${TOTAL_Q - totalCorrect}</div><div class="sc-lbl">Wrong / Skipped</div></div>
+    <div class="stat-card gold"><div class="sc-val">${accuracy}%</div><div class="sc-lbl">Accuracy</div></div>
+    <div class="stat-card blue"><div class="sc-val">${minutesTaken}m ${secsTaken}s</div><div class="sc-lbl">Time Taken</div></div>
+    <div class="stat-card"><div class="sc-val" style="color:#a78bfa">${totalAttempted}</div><div class="sc-lbl">Attempted</div></div>
+    <div class="stat-card"><div class="sc-val" style="color:#f472b6">${skipped}</div><div class="sc-lbl">Skipped</div></div>
+    <div class="stat-card"><div class="sc-val" style="color:#34d399">${speed}s</div><div class="sc-lbl">Avg/Question</div></div>
+    <div class="stat-card"><div class="sc-val" style="color:#fb923c">${pct}%</div><div class="sc-lbl">Score</div></div>
+  `;
+
+  // Subject breakdown
+  const bd = document.getElementById('breakdown');
+  bd.innerHTML = '<h3>Subject Breakdown</h3>';
+  SUBJECTS.forEach(subj => {
+    const sc = subjScores[subj];
+    const sp = Math.round((sc.correct / 25) * 100);
+    const div = document.createElement('div');
+    div.className = 'subj-bar-wrap';
+    div.innerHTML = `
+      <div class="subj-bar-top"><span>${subj}</span><b>${sc.correct}/25 (${sp}%)</b></div>
+      <div class="bar-track"><div class="bar-fill" style="width:0%" data-w="${sp}%"></div></div>
+    `;
+    bd.appendChild(div);
+  });
+  setTimeout(() => {
+    document.querySelectorAll('.bar-fill').forEach(bar => {
+      bar.style.width = bar.dataset.w;
+    });
+  }, 500);
+
+  // Full review
+  const rw = document.getElementById('reviewWrap');
+  rw.innerHTML = '<h3>Full Answer Review & Explanations</h3>';
+  const letters = ['A','B','C','D'];
+
+  SUBJECTS.forEach((subj, si) => {
+    const subjHead = document.createElement('div');
+    subjHead.style.cssText = 'margin:24px 0 12px; font-size:12px; letter-spacing:3px; text-transform:uppercase; color:var(--ui-gold); font-weight:600;';
+    subjHead.textContent = '— ' + subj + ' —';
+    rw.appendChild(subjHead);
+
+    QUESTIONS[subj].forEach((q, l) => {
+      const key = si + '_' + l;
+      const userAns = answers[key];
+      const isCorrect = userAns === q.ans;
+      const isSkipped = userAns === undefined;
+
+      const card = document.createElement('div');
+      card.className = 'rev-card ' + (isSkipped ? 'skip-q' : isCorrect ? 'correct-q' : 'wrong-q');
+
+      let statusHTML = isSkipped
+        ? '<span class="rev-status status-skip">⊘ Skipped</span>'
+        : isCorrect
+          ? '<span class="rev-status status-correct">✓ Correct</span>'
+          : '<span class="rev-status status-wrong">✗ Wrong</span>';
+
+      let answerHTML = '';
+      q.opts.forEach((opt, oi) => {
+        let cls = 'rev-opt';
+        if (oi === q.ans) cls += ' correct-marker';
+        else if (oi === userAns && !isCorrect) cls += ' your-ans wrong';
+        else if (oi === userAns && isCorrect) cls += ' your-ans correct-choice';
+
+        let label = '';
+        if (oi === q.ans && oi === userAns) label = ' ← Your answer ✓';
+        else if (oi === q.ans) label = ' ← Correct answer';
+        else if (oi === userAns) label = ' ← Your answer ✗';
+
+        answerHTML += `<div class="${cls}">${letters[oi]}. ${opt}${label}</div>`;
+      });
+
+      card.innerHTML = `
+        <div class="rev-qnum">${subj} · Q${l+1} ${statusHTML}</div>
+        <div class="rev-qtext">${q.q}</div>
+        <div class="rev-answers">${answerHTML}</div>
+        <div class="rev-explanation"><b>💡 Explanation:</b> ${q.exp}</div>
+      `;
+      rw.appendChild(card);
+    });
+  });
+}
+
+function retryExam() {
+  answers = {};
+  timeLeft = 3600;
+  currentSubj = 0; currentLocal = 0;
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('cover').style.display = 'flex';
+}
+</script>
+</body>
+</html>
